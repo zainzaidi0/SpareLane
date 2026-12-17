@@ -1,5 +1,10 @@
 # SpareLane
 
+[![Checks](https://github.com/zainzaidi0/SpareLane/actions/workflows/check.yml/badge.svg)](https://github.com/zainzaidi0/SpareLane/actions/workflows/check.yml)
+[![Windows](https://img.shields.io/badge/Windows-v0.5.0_Beta-0078D4)](https://github.com/zainzaidi0/SpareLane/releases/tag/v0.5.0)
+[![License](https://img.shields.io/badge/License-MIT-8A2BE2)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Try_Now-00875A)](https://zainzaidi0.github.io/SpareLane/)
+
 **Give the urgent download a turn.**
 
 A background archive is running when you need a file for a meeting. SpareLane lets you temporarily give that download priority, then automatically returns to ordinary sharing. Idle groups earn credits when their spare bandwidth gets used.
