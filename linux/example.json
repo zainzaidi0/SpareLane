@@ -1,0 +1,10 @@
+{
+  "interface": "sl-lan",
+  "mbps": 100,
+  "clients": [
+    {"name": "Desk", "ip": "192.0.2.2"},
+    {"name": "Backup", "ip": "192.0.2.3"},
+    {"name": "Call", "ip": "192.0.2.4"},
+    {"name": "Phone", "ip": "192.0.2.5"}
+  ]
+}

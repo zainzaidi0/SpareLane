@@ -1,0 +1,7 @@
+My backup can wait. My meeting can't.
+
+In one Windows test, SpareLane gave an urgent download 3.99 Mbps for 25s, up from 3.00 Mbps. The shared cap stayed at 6 Mbps.
+
+Try the offline demo or read the field report.
+
+https://github.com/YOUR_USERNAME/sparelane

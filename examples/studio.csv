@@ -1,0 +1,13 @@
+second,device,demand_mbps,priority
+1,Desk,5,false
+1,Backup,95,false
+1,Call,25,false
+1,Phone,25,false
+2,Desk,5,false
+2,Backup,95,false
+2,Call,25,false
+2,Phone,25,false
+3,Desk,85,true
+3,Backup,75,false
+3,Call,4,false
+3,Phone,6,false

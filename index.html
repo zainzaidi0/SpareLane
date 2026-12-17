@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SpareLane • Shared bandwidth lab</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg
+            width="34"
+            height="34"
+            viewBox="0 0 34 34"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="34" height="34" rx="10" fill="#82f3c6" />
+            <path
+              d="M7 22l6-10h5l-6 10zm9 0 6-10h5l-6 10z"
+              fill="#10242b"
+            /></svg
+          >SpareLane
+        </div>
+        <span class="tag">SIMULATOR</span
+        ><button class="help" id="guide">How it works <b>?</b></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="title">
+        <div>
+          <h1>Share the spare.</h1>
+          <p>
+            Give one device first pick of unused bandwidth. Everyone keeps their
+            share.
+          </p>
+        </div>
+        <div class="controls">
+          <button id="reset" title="Reset scenario">↺ &nbsp; Reset</button
+          ><button id="play">Pause</button>
+        </div>
+      </section>
+      <section class="toolbar">
+        <div id="presets">
+          <button>Studio</button><button>Shared flat</button
+          ><button>Full house</button><button>Quiet hours</button>
+        </div>
+        <label
+          >Link speed
+          <select id="capacity" aria-label="Link speed">
+            <option>50</option>
+            <option selected>100</option>
+            <option>150</option>
+            <option>200</option>
+          </select>
+          Mbps</label
+        >
+      </section>
+      <div class="grid">
+        <section class="panel chart">
+          <div class="top">
+            <h2>Live allocation</h2>
+            <span class="clock"><i></i><span id="time">00:00</span></span>
+          </div>
+          <div class="metrics">
+            <div>In use<strong id="total"></strong></div>
+            <div>Equal share<strong id="share"></strong></div>
+            <div>Borrowed<strong id="extra"></strong></div>
+          </div>
+          <svg
+            role="img"
+            aria-label="Stacked allocation over the past 60 simulation seconds"
+            viewBox="0 0 640 160"
+            id="plot"
+          ></svg>
+          <div class="axis">
+            <span>−60s</span><span>−30s</span><span>Now</span>
+          </div>
+          <div class="legend" id="legend"></div>
+        </section>
+        <section class="panel wallet">
+          <div class="top">
+            <h2>Priority wallet</h2>
+            <span id="status">Ready</span>
+          </div>
+          <label class="who"
+            >Device<select id="person" aria-label="Wallet device"></select
+          ></label>
+          <div class="balance">
+            <strong id="balance"></strong> <span>MB credits</span>
+          </div>
+          <div class="track"><div id="fill"></div></div>
+          <div class="details">
+            <span id="change"></span><span>500 MB cap</span>
+          </div>
+          <div class="compare">
+            <div>Equal sharing<strong id="before"></strong></div>
+            <span>→</span>
+            <div>With priority<strong id="after"></strong></div>
+          </div>
+          <button id="boost"></button>
+          <p id="hint" aria-live="polite"></p>
+        </section>
+      </div>
+      <section class="panel devices">
+        <div class="top">
+          <h2>Devices</h2>
+          <span>Drag a slider to change demand</span>
+        </div>
+        <div class="row labels">
+          <span>Device</span><span>Demand · Mbps</span
+          ><span>Allocated · Mbps</span><span>Wallet · MB</span>
+        </div>
+        <div id="rows"></div>
+      </section>
+      <section class="bottom">
+        <span
+          >Local simulation only. No router changes or traffic inspection.</span
+        ><button id="csv">Export session CSV ↓</button>
+      </section>
+    </main>
+    <dialog>
+      <button id="close">Close ×</button>
+      <h2>Try a priority boost</h2>
+      <p>
+        In Studio, two downloads compete for the capacity left by a call and a
+        phone. Pick Edit desk and press Boost. Watch what changes for Backup.
+      </p>
+      <p>
+        <b>Earn.</b> If someone borrows your unused share, you earn 1 MB of
+        credit per MB contributed, up to 500. Idle networks earn nothing. Each
+        example starts with sample balances.
+      </p>
+      <p>
+        <b>Spend.</b> During a boost, all traffic above your share costs
+        credits. Ordinary borrowing is free. Priority ends after 30 simulated
+        seconds, on cancellation or when the balance runs out.
+      </p>
+      <p>
+        <b>Try Full house.</b> When everyone needs their share there is no spare
+        bandwidth. Priority cannot increase your ISP speed.
+      </p>
+      <p>
+        The graph starts with a 60-second simulated history. Rates in the
+        comparison assume current demand stays the same. CSV includes up to
+        3,600 new seconds since the last reset.
+      </p>
+    </dialog>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

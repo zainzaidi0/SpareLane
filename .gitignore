@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.local.json
+*.csv
+!examples/*.csv
+*.log
+.env*
+.DS_Store
+
+Downloads/
+state.json*
+*.part
+*.exe

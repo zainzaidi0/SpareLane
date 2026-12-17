@@ -1,0 +1,17 @@
+{
+  "name": "sparelane",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Local download manager with earned priority, scheduling and usage reports",
+  "scripts": {
+    "test": "node --test tests/engine.test.js tests/linux.test.js tests/replay.test.js tests/windows.test.js tests/desktop.test.js tests/automation.test.js tests/bridge.test.js",
+    "plan": "node linux/cli.js linux/example.json",
+    "demo": "node tools/build.js",
+    "local": "node windows/run.js --local",
+    "internet": "node windows/run.js --internet",
+    "start": "node desktop/server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

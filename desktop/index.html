@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SpareLane • Download manager</title>
+    <link rel="stylesheet" href="/ui.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" width="34" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#a2f0c5" />
+            <path
+              d="M6 24l7-12h6l-7 12zm11 0 7-12h6l-7 12z"
+              fill="#143a36"
+            /></svg
+          >SpareLane <span class="version">0.5</span>
+        </div>
+        <nav>
+          <button id="home" aria-pressed="true">Downloads</button
+          ><button id="apps" aria-pressed="false">Apps</button
+          ><button id="past" aria-pressed="false">History</button>
+        </nav>
+        <span class="status" id="connection">Connecting</span>
+        <button id="help" aria-label="How to use SpareLane">?</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="notice" role="alert" hidden></div>
+      <div class="intro">
+        <div>
+          <h1 id="title">Download manager</h1>
+          <p id="subtitle">
+            Set a shared limit, earn credits and prioritize an urgent file.
+          </p>
+        </div>
+        <div class="actions">
+          <button id="practice">Try practice</button
+          ><button id="add" class="primary">＋ Add download</button
+          ><button hidden id="export">Export CSV ↓</button>
+        </div>
+      </div>
+      <div id="practiceNote" hidden>
+        Practice uses simulated transfers and separate credits. Exit practice to
+        manage real files and see PC activity.
+      </div>
+      <div id="appPanel" hidden>
+        <div class="appGrid">
+          <section class="lab">
+            <div class="heading">
+              <h2>Download check</h2>
+              <span id="testMode">External curl</span>
+            </div>
+            <p>
+              Measure the same 3 MB transfer at three limits. Each run uses a
+              new curl process. Your wallets stay unchanged.
+            </p>
+            <div
+              class="bars"
+              id="bars"
+              role="group"
+              aria-label="Average speeds in Mbps"
+            ></div>
+            <div class="testState" id="testStatus" role="status">
+              Ready to test · No internet needed for the local check
+            </div>
+            <div class="actions">
+              <button id="runLocal">Run local check</button>
+              <button id="runOnline">Internet check</button>
+              <button hidden id="stopTest">Stop check</button>
+            </div>
+            <p id="testNote">
+              Internet check requests 9 MB plus overhead from Cloudflare after
+              confirmation. Test data is discarded.
+            </p>
+          </section>
+          <section class="config">
+            <h2>Connect an app</h2>
+            <p>
+              Use an app that supports an HTTP proxy with a username and
+              password for HTTPS downloads.
+            </p>
+            <form id="connectForm">
+              <label>Download group<select id="appLane"></select></label>
+              <label
+                >App label<input
+                  id="appLabel"
+                  maxlength="32"
+                  required
+                  value="curl"
+                  autocomplete="off"
+              /></label>
+              <label
+                >Allowed host<input
+                  id="appHost"
+                  required
+                  value="speed.cloudflare.com"
+                  autocomplete="off"
+                  spellcheck="false"
+              /></label>
+              <button class="primary" id="startApp">Create local proxy</button>
+            </form>
+          </section>
+        </div>
+        <section class="panel slots">
+          <div class="heading">
+            <h2>App connections</h2>
+            <button id="manage">Manage limits &amp; boosts</button>
+          </div>
+          <div id="slotList"></div>
+          <p class="note">
+            Each connection uses one group and its existing wallet. The app
+            label is for your reference. Only traffic sent through the proxy is
+            paced. Never set it as the Windows system proxy.
+          </p>
+        </section>
+        <p class="note">
+          HTTPS over TCP · One public hostname per group · No certificate
+          installation · Idle listeners close after 5 minutes
+        </p>
+      </div>
+      <div id="overview">
+        <section class="tools">
+          <div>
+            <label for="auto">Auto Boost</label>
+            <select id="auto">
+              <option value="-1">Off</option>
+              <option value="0">Focus</option>
+              <option value="1">Backup</option>
+              <option value="2">Media</option>
+            </select>
+          </div>
+          <small id="autoNote">Manual priority only</small
+          ><button id="plan">Schedule file</button
+          ><button id="traffic">Windows traffic</button>
+        </section>
+        <div class="grid">
+          <section class="graph">
+            <div class="heading">
+              <h2 id="chartTitle">PC network activity</h2>
+              <span id="monitor">Waiting for counters</span>
+            </div>
+            <div class="speeds">
+              <div>
+                <span id="rxLabel">↓ Receive</span> <b id="rx">—</b> Mbps
+              </div>
+              <div><span id="txLabel">↑ Send</span> <b id="tx">—</b> Mbps</div>
+            </div>
+            <canvas
+              id="chart"
+              role="img"
+              aria-label="Last minute of receive and send rates across adapters"
+            ></canvas>
+            <div class="axis">
+              <span id="from">60s ago</span><span id="mid">30s ago</span
+              ><span>Now</span>
+            </div>
+          </section>
+          <section class="pool">
+            <div class="heading">
+              <h2>SpareLane limit</h2>
+              <button id="edit">Edit</button>
+            </div>
+            <div class="meter">
+              <strong id="consumed">0</strong> / <span id="cap">60</span> Mbps
+            </div>
+            <div id="usage"><i></i><i></i><i></i></div>
+            <div class="legend">
+              <span>Focus</span><span>Backup</span><span>Media</span>
+            </div>
+            <div class="detail">
+              <span>Base per group</span><b id="base">20 Mbps</b>
+            </div>
+            <div class="detail">
+              <span>Transferred today · UTC</span><b id="today">0 MB</b>
+            </div>
+          </section>
+        </div>
+        <section class="panel lanes">
+          <div class="heading">
+            <h2>Download groups</h2>
+            <span id="priority">Ordinary sharing</span>
+          </div>
+          <div class="row labels">
+            <span>Group & file</span><span>Speed</span><span>Wallet</span
+            ><span>Limit</span><span>Controls</span>
+          </div>
+          <div id="rows"></div>
+          <div class="foot" id="clue">
+            Each group handles one download at a time.
+          </div>
+        </section>
+        <section class="panel" id="upcoming" hidden>
+          <h2>Scheduled files</h2>
+          <p>Keep SpareLane running. Due files wait for a free group.</p>
+          <div id="waiting"></div>
+        </section>
+        <p class="note" id="location">
+          Files save to <b id="folder"></b>. Limits apply to managed files and
+          connected apps.
+        </p>
+      </div>
+      <div id="history" hidden>
+        <section class="panel">
+          <div class="heading">
+            <h2>Monthly overview</h2>
+            <select aria-label="Month in UTC" id="month"></select>
+          </div>
+          <div class="monthStats">
+            <div>Transferred<strong id="volume"></strong></div>
+            <div>Earned<strong id="earned"></strong></div>
+            <div>Spent<strong id="spent"></strong></div>
+            <div>Active days<strong id="active"></strong></div>
+          </div>
+          <p>
+            Managed transfers only · UTC dates · From available daily records
+          </p>
+        </section>
+        <section class="panel">
+          <div class="heading">
+            <h2>Priority sessions</h2>
+            <button id="boostCsv">Export boosts</button>
+          </div>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Started</th>
+                  <th>Group</th>
+                  <th>Before</th>
+                  <th>During</th>
+                  <th>After</th>
+                  <th>Duration</th>
+                  <th>Spent</th>
+                  <th>End</th>
+                </tr>
+              </thead>
+              <tbody id="boostRows"></tbody>
+            </table>
+          </div>
+          <p>
+            Before is the last ordinary sample. During is the priority average.
+            After is the next ordinary sample when available. Speeds are in
+            Mbps.
+          </p>
+        </section>
+        <section class="panel">
+          <div class="heading">
+            <h2>Wallet activity</h2>
+            <button id="ledgerCsv">Export wallet</button>
+          </div>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Local time</th>
+                  <th>Group</th>
+                  <th>File</th>
+                  <th>Change</th>
+                  <th>Balance</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerRows"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Daily traffic · Selected month</h2>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Day (UTC)</th>
+                  <th>Transferred</th>
+                  <th>Earned</th>
+                  <th>Spent</th>
+                </tr>
+              </thead>
+              <tbody id="days"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="heading">
+            <h2>Recent downloads</h2>
+            <button id="fileCsv">Export files</button>
+          </div>
+          <div id="events"></div>
+        </section>
+      </div>
+    </main>
+    <dialog id="form">
+      <form id="settings">
+        <div class="heading">
+          <h2 id="caption"></h2>
+          <button type="button" class="close" aria-label="Close">×</button>
+        </div>
+        <p id="explain"></p>
+        <label id="choose">Download group<select id="group"></select></label>
+        <label id="linkBox"
+          >Direct HTTPS file link<input
+            id="url"
+            type="url"
+            placeholder="https://example.org/file.zip"
+            autocomplete="off"
+        /></label>
+        <label id="limitBox"
+          >Speed limit in Mbps<input
+            id="number"
+            type="number"
+            max="1000"
+            step="1"
+        /></label>
+        <label id="timeBox" hidden
+          >Start time on this PC<input type="datetime-local" id="startTime"
+        /></label>
+        <p id="formError" role="alert"></p>
+        <button class="primary" id="submit">Save</button>
+      </form>
+    </dialog>
+    <dialog id="trafficGuide">
+      <div class="heading">
+        <h2>Windows traffic</h2>
+        <button class="close">×</button>
+      </div>
+      <p>
+        In the installed edition, right-click the SpareLane icon near the
+        Windows clock and choose <b>Windows traffic (admin)</b>. The separate
+        window asks for administrator access to measure established IPv4 TCP
+        connections by app. It excludes QUIC, UDP, IPv6 and loopback traffic.
+      </p>
+      <p>
+        Select a regular app to request a temporary outgoing limit for every
+        process with that executable name. Use Remove my limit or close the
+        traffic window to restore the previous setup. A restart clears any
+        leftover temporary rule.
+      </p>
+      <p>
+        Windows QoS controls outbound traffic. Open Apps to pace HTTPS downloads
+        in compatible apps. Proxied network activity may appear under node.exe.
+      </p>
+    </dialog>
+    <dialog id="details">
+      <div class="heading">
+        <h2 id="appName">Connection details</h2>
+        <button class="close" aria-label="Close">×</button>
+      </div>
+      <p id="instructions"></p>
+      <label>HTTP proxy address<input readonly id="proxyUrl" /></label>
+      <label>Username<input readonly value="lane" /></label>
+      <label
+        >Temporary password<input
+          readonly
+          id="pass"
+          type="password"
+          autocomplete="off"
+      /></label>
+      <div class="actions">
+        <button id="copyPass">Copy password</button
+        ><button id="copyTest">Copy curl test</button>
+      </div>
+      <p id="copyNote" role="status"></p>
+      <p>
+        Use these settings only in the selected app. Clear its proxy settings
+        before disconnecting. Closing this dialog keeps the connection
+        available.
+      </p>
+    </dialog>
+    <dialog id="guide">
+      <div class="heading">
+        <h2>How to use SpareLane</h2>
+        <button class="close" aria-label="Close">×</button>
+      </div>
+      <p>
+        <b>Start small.</b> Choose Try practice for two simulated downloads.
+        Boost Focus and watch Backup slow down. Exit practice to return to your
+        real wallets.
+      </p>
+      <p>
+        <b>Apps.</b> Run a local check or create a temporary proxy for a
+        compatible app. Set limits on Downloads. Each app connection reserves a
+        group until disconnected.
+      </p>
+      <p>
+        <b>Earn.</b> Each group starts at zero. Run one large file in Backup
+        first. If it uses more than its base, Focus and Media share the credits
+        for what they contributed.
+      </p>
+      <p>
+        <b>Spend.</b> Add a second large file to Focus. While Media is idle,
+        press Boost on Focus. For up to 30 seconds, all traffic above its base
+        costs one credit per MB. Priority stops when a boost no longer helps or
+        credit runs out.
+      </p>
+      <p>
+        <b>Limits.</b> Auto allows a group to use the full available pool. Click
+        a group's limit to set a ceiling. The PC chart includes other
+        applications and local network traffic.
+      </p>
+      <p>
+        <b>Close safely.</b> Keep the tray app or launcher open until transfers
+        finish. Closing a tab leaves downloads running. Ctrl+C in the terminal
+        cancels unfinished downloads.
+      </p>
+    </dialog>
+    <script src="/ui.js"></script>
+  </body>
+</html>
