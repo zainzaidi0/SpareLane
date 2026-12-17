@@ -1,0 +1,50 @@
+name: Checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        node: [22, 24]
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - run: npm test
+      - run: npm run plan
+      - run: npm run demo
+      - run: node tools/compare.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpareLane-demo-${{ matrix.os }}-node-${{ matrix.node }}
+          path: dist/SpareLane.html
+
+  kernel:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: sudo env "PATH=$PATH" sh tests/kernel.sh
